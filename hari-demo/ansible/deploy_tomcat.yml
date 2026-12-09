@@ -1,0 +1,36 @@
+---
+- name: Deploy WAR file to Tomcat
+  hosts: localhost
+  connection: local
+  become: yes
+
+  vars:
+    tomcat_webapps: /var/lib/tomcat10/webapps
+
+  tasks:
+    - name: Install Tomcat 10
+      apt:
+        name: tomcat10
+        state: present
+        update_cache: yes
+
+    - name: Enable and start Tomcat
+      service:
+        name: tomcat10
+        state: started
+        enabled: yes
+
+    - name: Copy WAR file to Tomcat webapps
+      copy:
+        src: "{{ artifact }}"
+        dest: "{{ tomcat_webapps }}/hari-demo.war"
+        owner: tomcat
+        group: tomcat
+        mode: '0644'
+      notify: Restart Tomcat
+
+  handlers:
+    - name: Restart Tomcat
+      service:
+        name: tomcat10
+        state: restarted
