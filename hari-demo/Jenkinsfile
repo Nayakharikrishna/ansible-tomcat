@@ -1,48 +1,39 @@
-
 pipeline {
     agent any
 
     stages {
 
-        stage('CLONE GITHUB CODE') {
-            steps {
-                echo 'Cloning application from GitHub'
-
-                git branch: 'main',
-                    url: 'https://github.com/Nayakharikrishna/ansible-tomcat'
-            }
-        }
-
         stage('BUILDING THE CODE') {
             steps {
-                echo 'Building WAR file using Maven'
-
-                sh 'mvn clean package'
-
-                sh 'ls -lh target/*.war'
+                dir('hari-demo') {
+                    echo 'Building WAR file using Maven'
+                    sh 'mvn clean package'
+                    sh 'ls -lh target/*.war'
+                }
             }
         }
 
         stage('DEPLOY WITH ANSIBLE') {
             steps {
-                echo 'Deploying WAR file to Tomcat'
+                dir('hari-demo') {
+                    echo 'Deploying WAR file to Tomcat'
 
-                sh '''
-                    ARTIFACT=$(find "$WORKSPACE/target" -maxdepth 1 -name "*.war" -print -quit)
+                    sh '''
+                        ARTIFACT=$(find "$WORKSPACE/hari-demo/target" -maxdepth 1 -name "*.war" -print -quit)
 
-                    if [ -z "$ARTIFACT" ]; then
-                        echo "ERROR: WAR file not found"
-                        exit 1
-                    fi
+                        if [ -z "$ARTIFACT" ]; then
+                            echo "ERROR: WAR file not found"
+                            exit 1
+                        fi
 
-                    echo "Deploying artifact: $ARTIFACT"
+                        echo "Deploying artifact: $ARTIFACT"
 
-                    ansible-playbook ansible/deploy_tomcat.yml \
-                    -i ansible/inventory \
-                    --extra-vars "artifact=$ARTIFACT"
-                '''
+                        ansible-playbook ansible/deploy_tomcat.yml \
+                            -i ansible/inventory \
+                            --extra-vars "artifact=$ARTIFACT"
+                    '''
+                }
             }
         }
     }
 }
-
