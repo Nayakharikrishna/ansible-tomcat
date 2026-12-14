@@ -160,6 +160,6 @@ http://<EC2-PUBLIC-IP>:8080/
 
 ---
 
-**Author:** Harikrishna Nayak
+**Author:** Harikrishna
 
 **Project:** Jenkins + Maven + Ansible + Tomcat CI/CD Automation
